@@ -1,0 +1,18 @@
+name: PIN lock toggle
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Append pin-lock script to index.html
+        run: |
+          grep -q 'pin-lock.js' index.html || printf '\n<script src="pin-lock.js?v=1"></script>\n' >> index.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git diff --cached --quiet || git commit -m 'Load PIN lock on/off setting in portal'
+          git push
